@@ -18,6 +18,8 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"WEST PULSE UG","url":"https://westpulseug.pages.dev/"}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script>
+<script>window.NtvHls=window.Hls;</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.8/hls.min.js"></script>
 <style>
 :root{--bg:#0e0e13;--card:#1a1a22;--line:#33333d;--y:#ffcb05;--mute:#9a9aa8;--ink:#fff}
@@ -363,7 +365,7 @@ CHANNELS.push(
  {name:"Disney Jr. Live",logo:"https://yt3.ggpht.com/ycmH6u_8GXdVOSwL8K8D0QSLxzoJvd6yiRORWT0QYosXdtBBOkqQdXTR4DS6kDHd-U49Z3dcpHY=s48-c-k-c0x00ffffff-no-rj",color:"#d42f68",note:"Cartoons · live Sofia the First",youtube:"GpGd8QP3UFQ",url:"https://www.youtube.com/watch?v=GpGd8QP3UFQ"},
  {name:"KBS TV",logo:"https://www.kbstv.co.ug/assets/images/kbs-logo.png",color:"#b31b1b",note:"Live TV · plays here",hls:"https://www.kbstv.co.ug/live/abr/master.m3u8",url:"https://www.kbstv.co.ug/"},
  {name:"Kingdom TV",logo:"https://kingdommediaug.com/wp-content/uploads/2024/01/LOF.jpg",color:"#8d6225",note:"Live TV · plays here",hls:"https://stream.kingdommediaug.com/ktv/video.m3u8",url:"https://kingdommediaug.com/live-broadcast/"},
- {name:"NTV Uganda",logo:"https://ntv.co.ug/wp-content/uploads/2025/07/ntv_logo_bg.png",color:"#b31b1b",note:"Live TV · plays here",frame:"https://ams-2629.antmedia.cloud/LiveApp/play.html?id=abul2026&mute=false",url:"https://ntv.co.ug/live-tv",fallbackClosed:true},
+ {name:"NTV Uganda",logo:"https://ntv.co.ug/wp-content/uploads/2025/07/ntv_logo_bg.png",color:"#b31b1b",note:"Live TV · plays here",hls:"https://ams-2629.antmedia.cloud/LiveApp/streams/abul2026.m3u8",url:"https://ntv.co.ug/live-tv"},
  {name:"Spark TV",logo:"https://www.nationmedia.com/wp-content/uploads/2017/06/Spark-Logo.png",color:"#db246d",note:"Live TV · plays here",hls:"https://ams-2629.antmedia.cloud/LiveApp/streams/spark2026.m3u8",url:"https://ntv.co.ug/spark-live-tv-2"},
  {name:"Bukedde 1",color:"#b31b1b",note:"Live TV · plays here",hls:"https://stream.hydeinnovations.com/bukedde1flussonic/index.m3u8",logo:"https://newvision-media.s3.amazonaws.com/cms/477f4adb-98c3-48e7-9269-3f52592f80dc.png",noOfficialLink:true},
  {name:"Bukedde 2",color:"#b31b1b",note:"Live TV · plays here",hls:"https://stream.hydeinnovations.com/bukedde2flussonic/index.m3u8",logo:"https://newvision-media.s3.amazonaws.com/cms/a8cbf15c-ba7e-448e-9aaf-ab1a82a62627.png",noOfficialLink:true},
@@ -694,11 +696,13 @@ function play(k){
     const fail=()=>{if(session===playerSession){note.textContent="This stream is offline or blocked right now. Please try again later.";fallback.open=true}};
     video.addEventListener("playing",()=>{if(session===playerSession)note.textContent="Live · "+c.name});
     video.addEventListener("error",fail);
-    const useHlsJsFirst=/^Bukedde [12]$/.test(c.name||"");
+    const isNtv=c.name==="NTV Uganda";
+    const Engine=isNtv?(window.NtvHls||window.Hls):window.Hls;
+    const useHlsJsFirst=isNtv||/^Bukedde [12]$/.test(c.name||"");
     if(!useHlsJsFirst&&video.canPlayType("application/vnd.apple.mpegurl")){video.src=c.hls}
-    else if(window.Hls&&Hls.isSupported()){
-      hlsInst=new Hls({lowLatencyMode:true});
-      hlsInst.on(Hls.Events.ERROR,(ev,d)=>{if(d&&d.fatal)fail()});
+    else if(Engine&&Engine.isSupported()){
+      hlsInst=isNtv?new Engine():new Engine({lowLatencyMode:true});
+      hlsInst.on(Engine.Events.ERROR,(ev,d)=>{if(d&&d.fatal)fail()});
       hlsInst.loadSource(c.hls);hlsInst.attachMedia(video);
     }else if(video.canPlayType("application/vnd.apple.mpegurl")){video.src=c.hls}
     else{fail()}
