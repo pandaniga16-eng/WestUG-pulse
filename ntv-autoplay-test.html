@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>NTV playback test</title><style>body{background:#111;color:#fff;font:16px system-ui;margin:0}main{max-width:720px;margin:auto;padding:20px}h1{font-size:22px}button{background:#ffd600;color:#111;border:0;border-radius:12px;padding:16px 22px;font-weight:700;font-size:16px;cursor:pointer}video{display:block;width:100%;background:#000;aspect-ratio:16/9;margin:16px 0}p{line-height:1.5;color:#ddd}</style><script src="https://cdn.jsdelivr.net/npm/hls.js@1.6.13/dist/hls.min.js"></script></head><body><main><h1>NTV player test</h1><p>Tap NTV once. The player will try to start automatically with sound.</p><button id="start" type="button">Open NTV</button><video id="video" controls playsinline></video><p id="status" role="status">Ready to test.</p></main><script>
+const url='https://ams-2629.antmedia.cloud/LiveApp/streams/abul2026.m3u8';
+const video=document.getElementById('video'), status=document.getElementById('status');
+let player, timer;
+document.getElementById('start').addEventListener('click',()=>{
+ if(player){player.destroy();player=null} clearTimeout(timer);
+ video.muted=false;video.volume=1;video.playsInline=true;status.textContent='Connecting to NTV with sound…';
+ if(window.Hls && Hls.isSupported()){
+  player=new Hls();player.on(Hls.Events.ERROR,(_event,data)=>{if(data.fatal)status.textContent='The stream could not load in this player.'});
+  player.loadSource(url);player.attachMedia(video);
+ }else if(video.canPlayType('application/vnd.apple.mpegurl')){video.src=url}
+ else{status.textContent='This phone does not support this player.';return}
+ const attempt=video.play();if(attempt)attempt.catch(()=>{status.textContent='Your phone blocked automatic playback with sound. The player may need another tap.'});
+ timer=setTimeout(()=>{if(video.readyState<3)status.textContent='Still loading. This test has not started playing yet.'},20000);
+});
+video.addEventListener('playing',()=>{clearTimeout(timer);status.textContent='NTV is playing. Check whether you can hear the sound.'});
+video.addEventListener('error',()=>{clearTimeout(timer);status.textContent='NTV could not load in this player.'});
+</script></body></html>
